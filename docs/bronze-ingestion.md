@@ -27,6 +27,19 @@ We will separate file-level ingestion from business-key state resolution across 
 | Customers | `customer_id` |
 | Products | `product_id` |
 
+### Incremental Update Strategy: Complete Replacement Records (Option A)
+
+* **Decision:** Simulated incremental batches will contain complete replacement records rather than partial field updates. Each incoming record represents the authoritative state of its business entity at the specified `source_updated_at`.
+* **NULL Handling:** NULL values in newer authoritative records will replace existing values in Silver, rather than automatically preserving previous values through `COALESCE`.
+* **Chronology Validation:** Silver will compare `source_updated_at` values to prevent older, late-arriving observations from overwriting newer records.
+* **Row-Level Validation:** Unusual changes, such as `delivered` → `shipped` or removal of a delivery timestamp, will trigger `requires_review = TRUE` when the update is otherwise valid.
+* **Conflict Handling:** Records with missing or conflicting authoritative update information will be flagged and held from automatic reconciliation until their precedence can be established.
+* **Historical Preservation:** Bronze will retain prior source observations. Delta Lake table history may provide additional recovery and auditing capabilities, subject to retention settings.
+
+**Rationale:** Complete replacement records simplify incremental `MERGE` operations and eliminate ambiguity between omitted fields and intentionally cleared values. Although full-row replacement introduces the risk of overwriting valid information, source-version checks, row-level validation, and preserved Bronze history provide safeguards.
+
+**Tradeoff:** Complete replacement records require more data per update and depend on reliable source timestamps and validation rules. However, they reduce the complexity of distinguishing absent values from explicit NULL corrections.
+
 ## Alternatives considered
 
 * **Full Refresh**: Rejected because it can remove historical observations on partial extracts and does not scale or support incremental batch workflows.
