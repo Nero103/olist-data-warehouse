@@ -32,3 +32,13 @@ FROM read_files(
     format => 'csv',
     header => true
 );
+
+-- Preview the uploaded Order Items file
+SELECT * 
+FROM read_files(
+    '/Volumes/olist_warehouse/landing/source_files/order_items/',
+    format => 'csv',
+    header => true,
+    inferschema => false
+)
+LIMIT 10;

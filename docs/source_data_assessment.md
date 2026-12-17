@@ -82,7 +82,7 @@ When exploring Order Items-Products, separately, Products showed 610 records mis
 
 **Silver Layer** (Enforce Integrity & Flag Edge Cases)
 
-* Implement explicit data quality checks for uniqueness on `order_id` (Orders), `order_id` + `order_item_id` (Items), `order_id` + `payment_sequential` (Payments), `customer_id` and `customer_uniuq_id` (Customers), and `product_id` (Products).
+* Implement explicit data quality checks for uniqueness on `order_id` (Orders), `order_id` + `order_item_id` (Items), `order_id` + `payment_sequential` (Payments), `customer_id` and `customer_unique_id` (Customers), and `product_id` (Products).
 * Preserve all source orders in the Silver layer, validate their relationships with order items and payments, and generate flags identifying missing related records
 * Keep Order Items at the line-item grain and Order Payments at proposed grain to prevent fan-out duplication before aggregation.
 * Keep `customer_id` and `customer_unique_id` to support order-level relationships and distinct-customer analysis
