@@ -36,7 +36,7 @@ FROM read_files(
     header => true,
     inferSchema => false
 )
-LIMIT 5;
+LIMIT 10;
 
 
 -- Initiate the first Bronze load
@@ -58,30 +58,6 @@ FROM (
         'olist_initial_001' AS ingestion_batch_id,
         CAST(NULL AS STRING) AS _rescued_data
     FROM '/Volumes/olist_warehouse/landing/source_files/orders/'
-)
-FILEFORMAT = CSV
-FORMAT_OPTIONS (
-    'header' = 'true',
-    'inferSchema' = 'false'
-);
-
-COPY INTO olist_warehouse.bronze.order_items
-FROM (
-    SELECT
-        order_id,
-        order_item_id,
-        product_id,
-        seller_id,
-        shipping_limit_date,
-        price,
-        freight_value,
-        _metadata.file_path AS source_file,
-        _metadata.file_modification_time
-            AS source_file_modified_at,
-        current_timestamp() AS ingested_at,
-        'olist_items_initial_001' AS ingestion_batch_id,
-        CAST(NULL AS STRING) AS _rescued_data
-    FROM '/Volumes/olist_warehouse/landing/source_files/order_items/'
 )
 FILEFORMAT = CSV
 FORMAT_OPTIONS (
