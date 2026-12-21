@@ -36,10 +36,6 @@ We will separate file-level ingestion from business-key state resolution across 
 * **Conflict Handling:** Records with missing or conflicting authoritative update information will be flagged and held from automatic reconciliation until their precedence can be established.
 * **Historical Preservation:** Bronze will retain prior source observations. Delta Lake table history may provide additional recovery and auditing capabilities, subject to retention settings.
 
-### Data Quality Finding on Bronze
-
-Identified 23 delivered orders with at least one missing lifecycle timestamp. This included 14 missing approval timestamps, 2 missing carrier handoff timestamps, and 8 missing customer delivery timestamps. No malformed timestamp values were detected. These records will be preserved in Silver, with a data quality flag for review rather than attempting to reconstruct missing dates.
-
 * 23 delivered orders have at least one missing lifecycle timestamp.
 * 14 have missing approval timestamps.
 * 2 have missing carrier timestamps.
