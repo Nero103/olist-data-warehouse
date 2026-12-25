@@ -10,34 +10,22 @@ The warehouse follows a **medallion architecture**, separating raw ingestion, da
 
 ## Architecture
 
-```text
-Source CSV Files
-      |
-      v
-   Landing
-      |
-      v
-   Bronze
-  Raw ingestion
-  COPY INTO
-      |
-      v
-   Silver
-  Standardization
-  Type conversion
-  Quality flags
-      |
-      v
-    Gold
-  Dimensional models
-      |
-      v
-   Power BI
-  Planned reporting layer
+```mermaid
+flowchart TD
+    A["Olist Source CSV Files"] --> B["Landing<br/>Unity Catalog Volume"]
+    B --> C["Bronze<br/>Raw Ingestion"]
+    C --> D["Silver<br/>Standardization & Quality"]
+    D --> E["Gold<br/>Dimensional Models"]
+    E --> F["Power BI<br/>Planned Reporting"]
+
+    C --- C1["COPY INTO<br/>Ingestion Metadata"]
+    D --- D1["Type Conversion<br/>Quality Flags<br/>Cross-table Reconciliation"]
+    E --- E1["Fact Tables<br/>Dimension Tables<br/>Business Measures"]
 ```
 
 **Platform:** Databricks Free Edition  
 **Storage:** Delta Lake  
+**Catalog:** Unity Catalog  
 **Language:** SQL  
 **BI:** Power BI (planned)
 
@@ -100,17 +88,45 @@ The fact tables retain their distinct grains to avoid incorrect aggregations whe
 
 Validation has been performed across all three warehouse layers.
 
-Examples include:
+### Validation Results
 
-- Source-to-Bronze and Bronze-to-Silver record-count reconciliation.
-- Primary and composite key uniqueness checks.
-- Foreign-key coverage and orphan-record checks.
-- Numeric conversion and business-rule validation.
-- Cross-table financial reconciliation between order items and payments.
-- Delivery duration and calendar-day delay verification.
-- Gold-to-Silver aggregation reconciliation.
+| Validation | Result |
+|---|---:|
+| Bronze source records ingested | 448,369 |
+| Silver-to-Bronze row-count discrepancies | 0 |
+| Gold-to-Silver row-count discrepancies | 0 |
+| Unmatched order-item product keys | 0 |
+| Unmatched order customer keys | 0 |
+| Unmatched payment order keys | 0 |
+| Unmatched order-item order keys | 0 |
+| Inconsistent delivery calendar-day calculations | 0 |
+| Inconsistent delivery duration calculations | 0 |
 
-The project also preserves and documents unusual source conditions, including orders without associated item or payment records and products with missing descriptive attributes.
+### Financial Reconciliation
+
+Order items and payments were independently aggregated at order level to avoid many-to-many join fanout.
+
+Among orders containing both item and payment records:
+
+- 98,665 orders were eligible for comparison.
+- 98,089 had exact item-plus-freight and payment-value matches.
+- 576 had monetary discrepancies.
+- Exact matches represented approximately 99.42% of the eligible orders.
+
+The source amounts were preserved through Silver and Gold. Discrepancies were identified and retained for analysis rather than silently adjusted.
+
+### Delivery Performance
+
+Delivery performance was calculated using calendar-day differences between actual and estimated delivery dates.
+
+| Delivery Classification | Orders |
+|---|---:|
+| Early | 88,649 |
+| On time | 1,292 |
+| Late | 6,535 |
+| Missing actual delivery date | 2,965 |
+
+The delivery classification excludes orders without an actual customer delivery timestamp.
 
 ## Current Status
 
