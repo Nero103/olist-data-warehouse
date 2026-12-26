@@ -27,7 +27,7 @@ flowchart TD
 **Storage:** Delta Lake  
 **Catalog:** Unity Catalog  
 **Language:** SQL  
-**BI:** Power BI (planned)
+**BI:** Power BI
 
 ## Data Sources
 
@@ -136,9 +136,9 @@ The delivery classification excludes orders without an actual customer delivery 
 - [x] Silver transformations and quality checks
 - [x] Gold dimensional modeling
 - [x] Gold validation and reconciliation
-- [ ] Power BI data model and measures
-- [ ] Business intelligence dashboards
-- [ ] Business findings and recommendations
+- [X] Power BI data model and measures
+- [X] Business intelligence dashboards
+- [X] Business findings and recommendations
 
 ## Planned Business Analysis
 
@@ -153,3 +153,58 @@ The reporting layer will explore:
 ## Project Objective
 
 The goal is to demonstrate the complete analytical workflow: engineering a reliable data foundation, defining meaningful business measures, and translating validated data into insights that support business decisions.
+
+## Power BI Analytics
+
+An interactive Power BI report was developed using the Gold-layer dimensional model in Databricks. The report contains three pages designed to explore order performance, product and seller performance, and customer and payment behavior.
+
+### Report Pages
+
+**1. Executive Overview**
+- Total order volume and monthly trends.
+- Merchandise value, freight, and observed payment value.
+- Delivery outcomes and average delivery duration.
+- Interactive purchase date and order status filters.
+
+**2. Product & Seller Performance**
+- Top 10 product categories by merchandise value.
+- Top 10 sellers by merchandise value.
+- Merchandise value compared with freight by product category.
+- Product category and seller filters.
+
+**3. Customer & Payment Analysis**
+- Customer records by state.
+- Unique, repeat, and one-time customer metrics.
+- Payment transactions by payment method.
+- Payment value by method and installment count.
+
+### Key Metrics
+
+| Metric | Result |
+|---|---:|
+| Total Orders | 99,441 |
+| Unique Customers | 96,096 |
+| Products | 32,951 |
+| Merchandise Value | R$13,591,643.70 |
+| Freight Value | R$2,251,909.54 |
+| Observed Payment Value | R$16,008,872.12 |
+| Average Delivery Duration | 12.56 days |
+| Late Delivery Rate | 6.77% |
+
+*Payment value represents recorded payment transactions and is not treated as recognized revenue.*
+
+### Report File
+
+The Power BI Desktop report is available here:
+
+[`powerbi/Olist_Ecommerce_Analytics.pbix`](powerbi/Olist_Ecommerce_Analytics.pbix)
+
+### Screenshots
+
+Report screenshots demonstrate the three report pages
+
+![Executive Overview](docs/images/executive-overview.png)
+
+![Product & Seller Performance](docs/images/product-seller-performance.png)
+
+![Customer & Payment Analysis](docs/images/customer-payment-analysis.png)
